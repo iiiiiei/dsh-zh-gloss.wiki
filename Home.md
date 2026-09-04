@@ -28,7 +28,7 @@
 
 | 依赖 | 要求 | 检查命令 |
 |---|---|---|
-| dsh | `@deepseek-ai/dsh@0.1.1-rc.2`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
+| dsh | `@deepseek-ai/dsh@0.1.2-rc.1`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
 | Node.js | ≥ 20（dsh 自身要求） | `node -v` |
 | DSH home | `~/.dsh` 已初始化（启动过一次 dsh） | `ls ~/.dsh/profiles` |
 
@@ -37,14 +37,14 @@
 ### 第 1 步 · 拿到插件目录
 
 ```bash
-git clone https://github.com/iiiiiei/l10n-zh.git
+git clone https://github.com/iiiiiei/dsh-zh-gloss.git
 cd l10n-zh
 bash scripts/pack.sh        # 语法校验 + 词典校验 + 123 项自测 + 打包
 # 产物：dist/dsh-l10n-zh/
 ```
 
 > [!TIP]
-> 不想 clone 也可以直接下载 [Releases](https://github.com/iiiiiei/l10n-zh/releases)
+> 不想 clone 也可以直接下载 [Releases](https://github.com/iiiiiei/dsh-zh-gloss/releases)
 > 里的 `dsh-l10n-zh-<版本>.tar.gz` 解包，效果等同。
 
 ### 第 2 步 · 装进 web profile
@@ -81,7 +81,7 @@ curl -s localhost:3080/api/l10n-zh/status | python3 -m json.tool
 ```bash
 cd l10n-zh && git pull
 bash scripts/pack.sh
-rm -rf ~/.dsh/profiles/node_modules/dsh-l10n-zh
+rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 # 重启服务器 → 刷新网页
 ```
@@ -93,7 +93,7 @@ cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 $EDITOR ~/.dsh/profiles/web/cordis.patch.yml
 
 # 2. 删除插件目录
-rm -rf ~/.dsh/profiles/node_modules/dsh-l10n-zh
+rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 
 # 3. 重启服务器 —— UI 与从未安装时逐字节一致（有自动化测试保证）
 ```
@@ -129,7 +129,7 @@ rm -rf ~/.dsh/profiles/node_modules/dsh-l10n-zh
 想补一条翻译、改一处措辞：
 
 ```bash
-$EDITOR ~/.dsh/profiles/node_modules/dsh-l10n-zh/dicts/literals.json
+$EDITOR ~/.dsh/profiles/web/node_modules/dsh-l10n-zh/dicts/literals.json
 # 保存后刷新网页（Cmd+R）即可
 ```
 
@@ -152,11 +152,11 @@ $EDITOR ~/.dsh/profiles/node_modules/dsh-l10n-zh/dicts/literals.json
 
 | 场景 | 状态 |
 |---|---|
-| 轨迹时间线徽章/计数（用户消息/助手消息/系统提示词/工具调用/第 N 轮/请求 #N） | ✅ |
-| 轨迹详情面板（状态/已完成/Token 数/预览/请求耗时/用量/耗时页签全字段） | ✅ |
+| ~~轨迹徽章/计数~~ | 官方 rc.1 已内置（kind.* 键 zh 完整，插件词条自动让位） |
+| 轨迹详情面板（状态/已完成/预览/请求耗时/用量字段） | 官方 rc.1 已大部分内置；插件词条自动让位 |
 | 斜杠命令释义 ×7 + 执行回执 30+ | ✅ |
-| 权限预设名+描述（只读/工作区写入/完全访问） | ✅ |
-| 工具卡片标题（读取/写入/编辑/抓取/检查/工具调用） | ✅ |
+| 权限预设名 | 官方 rc.1 已内置（仅可查看/工作区写入/完全访问，译法以官方为准）；预设描述为插件覆盖 |
+| 工具卡片标题（读取/写入/编辑/抓取/检查/工具调用） | ✅ 字面量层 |
 | 插件列表描述（169 全量） | ✅ |
 | 官方已汉化的部分 | 不重复处理，官方优先 |
 | 用户聊天内容、代码块、路径、命令输出 | 永不翻译 |
@@ -309,12 +309,12 @@ React 渐进渲染会造成 querySelector 与 insertBefore 之间的竞态——
 
 ```bash
 # 1. 改词典（纯数据）→ 部署目录热生效
-cp plugin/dicts/*.json ~/.dsh/profiles/node_modules/dsh-l10n-zh/dicts/
+cp plugin/dicts/*.json ~/.dsh/profiles/web/node_modules/dsh-l10n-zh/dicts/
 #    刷新网页即生效，无需重启
 
 # 2. 改代码（lib/*.js）→ 需要重新打包部署
 bash scripts/pack.sh
-rm -rf ~/.dsh/profiles/node_modules/dsh-l10n-zh
+rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 #    重启服务器（并核对进程启动时间！）→ 刷新网页
 ```
@@ -395,7 +395,7 @@ node tools/scan-locale-gaps.mjs reports/value-gaps.txt
 ```bash
 # 3. 重新打包覆盖部署
 bash scripts/pack.sh
-rm -rf ~/.dsh/profiles/node_modules/dsh-l10n-zh
+rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 # 重启服务器（核对进程启动时间）→ 刷新网页
 
@@ -484,8 +484,8 @@ curl -s localhost:3080/api/l10n-zh/status | python3 -m json.tool
   "ok": true,                    // 插件已加载且路由就绪
   "plugin": "dsh-l10n-zh",
   "dictsDir": "…/dsh-l10n-zh/dicts",
-  "officialDshVersion": "0.1.1-rc.2",  // 探测到的官方版本（null=探测不到）
-  "pluginBaseline": "0.1.1-rc.2",      // 插件验证基线
+  "officialDshVersion": "0.1.2-rc.1",  // 探测到的官方版本（null=探测不到）
+  "pluginBaseline": "0.1.2-rc.1",      // 插件验证基线
   "drift": false,                // true=官方已偏离基线，建议重跑扫描器；null=无法探测
   "files": [                     // 词典文件清单；解析失败的会带 error 字段
     { "file": "10-backend-copy.json", "mtimeMs": … },
