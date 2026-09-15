@@ -15,7 +15,7 @@
 | [06 · 安全与风险](#06--安全与风险) | 代码触面 · 攻击面分析 · 信任边界 |
 | [07 · 体检命令](#07--体检命令) | Doctor：/status 判读 · 快速故障对照 |
 | [08 · 常见问题](#08--常见问题) | FAQ |
-| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.7 |
+| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.8 |
 
 ---
 
@@ -28,7 +28,7 @@
 
 | 依赖 | 要求 | 检查命令 |
 |---|---|---|
-| dsh | `@deepseek-ai/dsh@0.1.2-rc.1`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
+| dsh | `@deepseek-ai/dsh@0.1.6-alpha.1`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
 | Node.js | ≥ 20（dsh 自身要求） | `node -v` |
 | DSH home | `~/.dsh` 已初始化（启动过一次 dsh） | `ls ~/.dsh/profiles` |
 
@@ -39,7 +39,7 @@
 ```bash
 git clone https://github.com/iiiiiei/dsh-zh-gloss.git
 cd l10n-zh
-bash scripts/pack.sh        # 语法校验 + 词典校验 + 123 项自测 + 打包
+bash scripts/pack.sh        # 语法校验 + 词典校验 + 135 项自测 + 打包
 # 产物：dist/dsh-l10n-zh/
 ```
 
@@ -119,7 +119,7 @@ rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 **设置 → 插件 → 插件列表**：展开任意插件卡片，会出现一行
 「描述：……」——官方列表本身不渲染 package.json 描述，这一行由本插件注入。
 
-- 全量覆盖插件列表可见的 169 个插件（154 条词典收录 + 别名映射），
+- 全量覆盖插件列表可见的 180 个插件（loader 注册表 164 id ∪ Agent 预设组合行 35 id + 包名别名；`$pkgAliases` 包名→条目 id 映射随词典热更新），
   译文依据各包 `package.json` 官方英文原文校准；
 - 已挂载与已停用的插件都会注入（分别锚定「Cordis 状态」行与「配置状态」行）；
 - 注入位置与样式跟随官方卡片结构（dl/dt/dd 网格），官方改版自动适配。
@@ -157,7 +157,7 @@ $EDITOR ~/.dsh/profiles/web/node_modules/dsh-l10n-zh/dicts/literals.json
 | 斜杠命令释义 ×7 + 执行回执 30+ | ✅ |
 | 权限预设名 | 官方 rc.1 已内置（仅可查看/工作区写入/完全访问，译法以官方为准）；预设描述为插件覆盖 |
 | 工具卡片标题（读取/写入/编辑/抓取/检查/工具调用） | ✅ 字面量层 |
-| 插件列表描述（169 全量） | ✅ |
+| 插件列表描述（180 全量） | ✅ |
 | 官方已汉化的部分 | 不重复处理，官方优先 |
 | 用户聊天内容、代码块、路径、命令输出 | 永不翻译 |
 | macOS 原生文件面板（"访达"弹窗本体） | 系统级，网页插件不可达（其宿主报错串已覆盖） |
@@ -297,9 +297,10 @@ React 渐进渲染会造成 querySelector 与 insertBefore 之间的竞态——
 │   ├── lib/index.js            #   宿主半边：GET /api/l10n-zh/dicts（现读磁盘）+ /status
 │   ├── lib/client.js           #   浏览器半边：双层翻译引擎 + 设置页注入器（手写官方 bundle 格式）
 │   └── dicts/                  #   词典（热更新区）：ui / literals / 20-trajectory / 30-plugin-info
-├── tests/selftest.mjs          # 离线自测：123 项断言（含微型 DOM 桩，确定性驱动）
+├── tests/selftest.mjs          # 离线自测：135 项断言（含微型 DOM 桩，确定性驱动）
 ├── tests/simulation/           # 浏览器真实模拟推演：假宿主 + 真插件 + 真词典
-├── tools/scan-locale-gaps.mjs  # 官方包缺口扫描器（键级+值级）
+├── tools/scan-locale-gaps.mjs       # 官方包缺口扫描器（键级+值级）
+├── tools/check-literal-liveness.mjs  # 词条存活性核查（键/字面量/插件释义三源对照）
 ├── scripts/pack.sh             # 打包（语法校验→词典校验→自测→组装）
 ├── reports/                    # 调研报告存档（值级缺口/访达专项/后端文案）
 └── wiki/                       # 本文档
@@ -323,8 +324,8 @@ cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 
 | 层 | 命令 | 覆盖 |
 |---|---|---|
-| 离线自测 | `node tests/selftest.mjs` | 123 项：宿主合并容错、双层翻译、各跳过边界（含直达路径）、属性再基准化、官方补译让位、登记/注销、开关启停、插件描述注入（挂载/停用/未收录/防串台）、卸载逐字节还原、退避重试、缓存 |
-| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 38+ 项真实浏览器场景（S1–S16）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
+| 离线自测 | `node tests/selftest.mjs` | 135 项：宿主合并容错、双层翻译、各跳过边界（含直达路径）、属性再基准化、官方补译让位、登记/注销、开关启停、插件描述注入（挂载/停用/未收录/防串台）、卸载逐字节还原、退避重试、缓存 |
+| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 43 项真实浏览器场景（S1–S17）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
 | 缺口扫描 | `node tools/scan-locale-gaps.mjs` | 官方包键级+值级缺口清单（升级后重跑） |
 
 打包脚本已内置：语法校验 → 全部 `dicts/*.json` 校验（含正则可编译性）→ 离线自测
@@ -484,8 +485,8 @@ curl -s localhost:3080/api/l10n-zh/status | python3 -m json.tool
   "ok": true,                    // 插件已加载且路由就绪
   "plugin": "dsh-l10n-zh",
   "dictsDir": "…/dsh-l10n-zh/dicts",
-  "officialDshVersion": "0.1.2-rc.1",  // 探测到的官方版本（null=探测不到）
-  "pluginBaseline": "0.1.2-rc.1",      // 插件验证基线
+  "officialDshVersion": "0.1.6-alpha.1", // 探测到的官方版本（null=探测不到）
+  "pluginBaseline": "0.1.6-alpha.1",   // 插件验证基线
   "drift": false,                // true=官方已偏离基线，建议重跑扫描器；null=无法探测
   "files": [                     // 词典文件清单；解析失败的会带 error 字段
     { "file": "10-backend-copy.json", "mtimeMs": … },
@@ -518,7 +519,7 @@ curl -s localhost:3080/api/l10n-zh/dicts | python3 -m json.tool | less
 ## 4. 离线自测（仓库内）
 
 ```bash
-node tests/selftest.mjs     # 123 项全过 = 插件本体逻辑健康
+node tests/selftest.mjs     # 135 项全过 = 插件本体逻辑健康
 ```
 
 ## 快速故障对照
@@ -585,6 +586,21 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
 
 ## 09-版本历史
 
+## v0.4.8（2026-09-15）
+
+官方升级 0.1.6-alpha.1 的词典校准 + 插件列表改版适配：
+
+- 词典让位：轨迹徽章/详情字段/Turn·Step·Request 标签、enter 行为（conversation ns）、
+  @会话引用、/命令目录、权限预设 UI、图片查看——官方 0.1.6 已全部内置，插件词条删除；
+- 词典补录：`tab.schema`/`skill.row.title`/`plan.chip.label`/子智能体卡片标题 4 个占位键；
+- 插件释义重整：loader 注册表 18 个 id 改名迁移、21 个下线清理、44 个新写
+  （Web 终端/归档会话/排程/PTC 等），并补录 Agent 预设组合行（persona/present/持久终端等）
+  ——共 180 条；词典内嵌 `$pkgAliases` 包名→条目 id 映射；
+- 代码适配：0.1.6 插件列表改版（ui-settings-plugin-inventory 详情行）注入路径重写
+  （包名别名 + 预设条目 id 双路键解析，同包多 id 行不串台；克隆格子保持 dl 网格；
+  旧 DOM 路径保留兜底）；修复卸载时描述 dd 残留的存量 bug；
+- 基线 `VERIFIED_BASELINE` → `0.1.6-alpha.1`；自测 135 项、浏览器推演 43 项全绿。
+
 ## v0.4.7（2026-09-03）
 
 - **rc.1 client 面适配**（修复全页白屏事故）：
@@ -596,7 +612,7 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
     `translate()`（内部自解析链），并补键名回退守卫；
   - 卸载还原兼容原型方法形态（优先删除实例自有属性）；
   - 验收：重启后浏览器实测 `data-slot-error` 数量为 0，开关/注释恢复；
-  - `VERIFIED_BASELINE` → `0.1.2-rc.1`。
+  - `VERIFIED_BASELINE` → `0.1.6-alpha.1`。
 ## v0.4.6（2026-08-29）
 
 - 审计修复：`officialDshVersion` 先 realpath 解链再探测（pnpm 符号链接安装形态下
@@ -605,7 +621,7 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
 - 文档：wiki 按 DSH-MacOS 结构重写为 9 章，README 对齐其惯例；开源发布。
 ## v0.4.5（2026-08-29）
 
-- 插件注释全量实装：插件列表 169 个可见插件全部收录（154 条词典 + 别名映射），
+- 插件注释全量实装：插件列表 180 个可见条目全部收录（loader 注册表 + Agent 预设组合行 + 别名映射），
   译文依据各包 package.json 官方英文原文校准；
 - 修复描述串台：独占容器判定（某层恰 1 个已知名=卡片边界，≥2 个=越界拒绝）；
 - 已停用插件注入支持（配置状态行双锚点）。
