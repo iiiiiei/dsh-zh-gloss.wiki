@@ -15,7 +15,7 @@
 | [06 · 安全与风险](#06--安全与风险) | 代码触面 · 攻击面分析 · 信任边界 |
 | [07 · 体检命令](#07--体检命令) | Doctor：/status 判读 · 快速故障对照 |
 | [08 · 常见问题](#08--常见问题) | FAQ |
-| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.8 |
+| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.9 |
 
 ---
 
@@ -39,7 +39,7 @@
 ```bash
 git clone https://github.com/iiiiiei/dsh-zh-gloss.git
 cd l10n-zh
-bash scripts/pack.sh        # 语法校验 + 词典校验 + 135 项自测 + 打包
+bash scripts/pack.sh        # 语法校验 + 词典校验 + 141 项自测 + 打包
 # 产物：dist/dsh-l10n-zh/
 ```
 
@@ -119,7 +119,7 @@ rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 **设置 → 插件 → 插件列表**：展开任意插件卡片，会出现一行
 「描述：……」——官方列表本身不渲染 package.json 描述，这一行由本插件注入。
 
-- 全量覆盖插件列表可见的 180 个插件（loader 注册表 164 id ∪ Agent 预设组合行 35 id + 包名别名；`$pkgAliases` 包名→条目 id 映射随词典热更新），
+- 全量覆盖插件列表可见的 182 个插件（loader 注册表 ∪ Agent 预设组合行 ∪ 运行时挂载行 + 包名别名；`$pkgAliases` 包名→条目 id 映射随词典热更新），
   译文依据各包 `package.json` 官方英文原文校准；
 - 已挂载与已停用的插件都会注入（分别锚定「Cordis 状态」行与「配置状态」行）；
 - 注入位置与样式跟随官方卡片结构（dl/dt/dd 网格），官方改版自动适配。
@@ -157,7 +157,7 @@ $EDITOR ~/.dsh/profiles/web/node_modules/dsh-l10n-zh/dicts/literals.json
 | 斜杠命令释义 ×7 + 执行回执 30+ | ✅ |
 | 权限预设名 | 官方 rc.1 已内置（仅可查看/工作区写入/完全访问，译法以官方为准）；预设描述为插件覆盖 |
 | 工具卡片标题（读取/写入/编辑/抓取/检查/工具调用） | ✅ 字面量层 |
-| 插件列表描述（180 全量） | ✅ |
+| 插件列表描述（182 全量） | ✅ |
 | 官方已汉化的部分 | 不重复处理，官方优先 |
 | 用户聊天内容、代码块、路径、命令输出 | 永不翻译 |
 | macOS 原生文件面板（"访达"弹窗本体） | 系统级，网页插件不可达（其宿主报错串已覆盖） |
@@ -297,7 +297,7 @@ React 渐进渲染会造成 querySelector 与 insertBefore 之间的竞态——
 │   ├── lib/index.js            #   宿主半边：GET /api/l10n-zh/dicts（现读磁盘）+ /status
 │   ├── lib/client.js           #   浏览器半边：双层翻译引擎 + 设置页注入器（手写官方 bundle 格式）
 │   └── dicts/                  #   词典（热更新区）：ui / literals / 20-trajectory / 30-plugin-info
-├── tests/selftest.mjs          # 离线自测：135 项断言（含微型 DOM 桩，确定性驱动）
+├── tests/selftest.mjs          # 离线自测：141 项断言（含微型 DOM 桩，确定性驱动）
 ├── tests/simulation/           # 浏览器真实模拟推演：假宿主 + 真插件 + 真词典
 ├── tools/scan-locale-gaps.mjs       # 官方包缺口扫描器（键级+值级）
 ├── tools/check-literal-liveness.mjs  # 词条存活性核查（键/字面量/插件释义三源对照）
@@ -324,8 +324,8 @@ cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 
 | 层 | 命令 | 覆盖 |
 |---|---|---|
-| 离线自测 | `node tests/selftest.mjs` | 135 项：宿主合并容错、双层翻译、各跳过边界（含直达路径）、属性再基准化、官方补译让位、登记/注销、开关启停、插件描述注入（挂载/停用/未收录/防串台）、卸载逐字节还原、退避重试、缓存 |
-| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 43 项真实浏览器场景（S1–S17）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
+| 离线自测 | `node tests/selftest.mjs` | 141 项：宿主合并容错、双层翻译、各跳过边界（含直达路径）、属性再基准化、官方补译让位、登记/注销、开关启停、插件描述注入（挂载/停用/未收录/防串台）、卸载逐字节还原、退避重试、缓存 |
+| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 46 项真实浏览器场景（S1–S19）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
 | 缺口扫描 | `node tools/scan-locale-gaps.mjs` | 官方包键级+值级缺口清单（升级后重跑） |
 
 打包脚本已内置：语法校验 → 全部 `dicts/*.json` 校验（含正则可编译性）→ 离线自测
@@ -519,7 +519,7 @@ curl -s localhost:3080/api/l10n-zh/dicts | python3 -m json.tool | less
 ## 4. 离线自测（仓库内）
 
 ```bash
-node tests/selftest.mjs     # 135 项全过 = 插件本体逻辑健康
+node tests/selftest.mjs     # 141 项全过 = 插件本体逻辑健康
 ```
 
 ## 快速故障对照
@@ -585,6 +585,17 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
 ---
 
 ## 09-版本历史
+
+## v0.4.9（2026-09-15）
+
+用户实测反馈「三处未生效」的根因修复：
+
+- **directory-picker 系三行（auto/host-native/client-native）无描述**：词典缺 native/browse 条目；且运行时挂载行的 `code` 是内容哈希而非条目 id——补 3 词条 + 3 包名别名，键解析经 `$pkgAliases` 命中（`directory-picker-native` / `ui-directory-picker-native` / `ui-directory-picker-browse`，译法取官方 README.zh）；
+- **家族插件行无描述**：用户注册表行的「完整名称」是无作用域裸名（如 `dsh-plugin-norm`），被 0.1.6 新路径「含 `/` 才算包名」守卫拒掉——放宽为形状判定（拒空串/含空格/非模块字符）；
+- **旧注入路径在 0.1.6 DOM 上越界**：无词条行被误挂邻行词典键、裸 dt/dd 破坏 dl 网格（实测 `ui-directory-picker-native` 行被误挂 `directory-picker` 描述）——检测到「完整名称/Module」锚点即整体让位，旧路径仅服务 ≤0.1.5；
+- 家族 5 插件（l10n-zh/plugin-norm/theme-sdk/mini-dialog/desktop-bridge）描述对齐用户 package.json 措辞；
+- `/` 技能菜单 cordis 预设 2 条英文描述（cordis-plugin-development、editing-cordis-compositions）进字面量层；
+- 自测 141 项（+6：哈希行别名/误挂回归/裸包名行）、浏览器推演 46 项（+3：S18a/b、S19a）全绿；线上验收 data-slot-error=0、五家族行+三 picker 行+技能菜单全部中文。
 
 ## v0.4.8（2026-09-15）
 
