@@ -15,7 +15,7 @@
 | [06 · 安全与风险](#06--安全与风险) | 代码触面 · 攻击面分析 · 信任边界 |
 | [07 · 体检命令](#07--体检命令) | Doctor：/status 判读 · 快速故障对照 |
 | [08 · 常见问题](#08--常见问题) | FAQ |
-| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.9 |
+| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.10 |
 
 ---
 
@@ -119,7 +119,7 @@ rm -rf ~/.dsh/profiles/web/node_modules/dsh-l10n-zh
 **设置 → 插件 → 插件列表**：展开任意插件卡片，会出现一行
 「描述：……」——官方列表本身不渲染 package.json 描述，这一行由本插件注入。
 
-- 全量覆盖插件列表可见的 182 个插件（loader 注册表 ∪ Agent 预设组合行 ∪ 运行时挂载行 + 包名别名；`$pkgAliases` 包名→条目 id 映射随词典热更新），
+- 全量覆盖插件列表可见的 200 个插件（loader 注册表 ∪ Agent 预设组合行 ∪ 运行时挂载行 + 包名别名；`$pkgAliases` 包名→条目 id 映射随词典热更新），
   译文依据各包 `package.json` 官方英文原文校准；
 - 已挂载与已停用的插件都会注入（分别锚定「Cordis 状态」行与「配置状态」行）；
 - 注入位置与样式跟随官方卡片结构（dl/dt/dd 网格），官方改版自动适配。
@@ -157,7 +157,7 @@ $EDITOR ~/.dsh/profiles/web/node_modules/dsh-l10n-zh/dicts/literals.json
 | 斜杠命令释义 ×7 + 执行回执 30+ | ✅ |
 | 权限预设名 | 官方 rc.1 已内置（仅可查看/工作区写入/完全访问，译法以官方为准）；预设描述为插件覆盖 |
 | 工具卡片标题（读取/写入/编辑/抓取/检查/工具调用） | ✅ 字面量层 |
-| 插件列表描述（182 全量） | ✅ |
+| 插件列表描述（200 全量） | ✅ |
 | 官方已汉化的部分 | 不重复处理，官方优先 |
 | 用户聊天内容、代码块、路径、命令输出 | 永不翻译 |
 | macOS 原生文件面板（"访达"弹窗本体） | 系统级，网页插件不可达（其宿主报错串已覆盖） |
@@ -325,7 +325,7 @@ cp -R dist/dsh-l10n-zh ~/.dsh/profiles/node_modules/
 | 层 | 命令 | 覆盖 |
 |---|---|---|
 | 离线自测 | `node tests/selftest.mjs` | 141 项：宿主合并容错、双层翻译、各跳过边界（含直达路径）、属性再基准化、官方补译让位、登记/注销、开关启停、插件描述注入（挂载/停用/未收录/防串台）、卸载逐字节还原、退避重试、缓存 |
-| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 46 项真实浏览器场景（S1–S19）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
+| 浏览器推演 | `node tests/simulation/server.mjs` 后开 `127.0.0.1:8931` | 47 项真实浏览器场景（S1–S19）：真实 MutationObserver/定时器/localStorage/fetch 下的全链路，含敌意环境（locale 契约破坏→惰性）与首屏缓存相位 |
 | 缺口扫描 | `node tools/scan-locale-gaps.mjs` | 官方包键级+值级缺口清单（升级后重跑） |
 
 打包脚本已内置：语法校验 → 全部 `dicts/*.json` 校验（含正则可编译性）→ 离线自测
@@ -585,6 +585,18 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
 ---
 
 ## 09-版本历史
+
+## v0.4.10（2026-09-23）
+
+后端 0.1.7-alpha.2 词典增量校准：
+
+- **pluginInfo 182→200 条**：补 18 个新注册表 id——插件管理三面（plugin-manager / ui-plugin-manager / tool-plugin-manager）、账号系（deepseek-account / account-controller / ui-settings-account）、authorization、agent-preset-registry、config-editor、office-to-pdf、workspace-changes、job-controller、cordis-inspect-providers、ui-sidebar-browser、四个新设置分区（agent-loop / shell / subagent / web-search）；译法取官方 README.zh；别名 175→193；
+- **7 个新 UI 包实测官方 zh 已完整**（须知所列「全英文待补」与 0.1.7-alpha.2 实际不符），仅占位类 zh==en（Beta / v{version} / URL 示例等，不译类）——无需键级补录；
+- **技能菜单改版跟进**：cordis 预设技能迁移到 dsh-agent-preset 包且描述全部改版；2 条旧字面量替换为 3 条新描述（新增 cordis-composition-reference）；
+- **让位清理 13 条**：轨迹工具栏 8 键、chat 紧凑开关、skill 行标题、plan chip 官方已正式翻译；删除 transcript.normal、subagentModelSelectionTitle 两个消失键；subagentTitle（官方占位 Subagent）接入新 ns `subagent-model-selection-settings`；
+- backend-copy 删 2 条死串（Add provider / Custom provider）；存活性工具新增 SKILL.md 语料源（技能描述类字面量的真源）；
+- `VERIFIED_BASELINE` → `0.1.7-alpha.2`；自测 141 项、浏览器推演 47 项（S10 让位语义改用仍是占位的 tab.schema 驱动）全绿；
+- **环境注记**：0.1.7 的 settings.yaml→profile 迁移会丢语言偏好与欢迎提示确认（旧值仍在 `settings.yaml.imported`：`locale.preference: zh`、`welcomeNoticeVersion`）——界面回退英文属迁移副作用，设置里切回中文即恢复；另有 9 月 16 日起遗留的 0.1.6 旧后端进程待清。
 
 ## v0.4.9（2026-09-15）
 
