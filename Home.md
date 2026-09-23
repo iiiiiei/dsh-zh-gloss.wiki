@@ -28,7 +28,7 @@
 
 | 依赖 | 要求 | 检查命令 |
 |---|---|---|
-| dsh | `@deepseek-ai/dsh@0.1.6-alpha.1`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
+| dsh | `@deepseek-ai/dsh@0.1.7-rc.1`（npx 形态） | `ls ~/.npm/_npx/*/node_modules/@deepseek-ai/dsh/package.json` |
 | Node.js | ≥ 20（dsh 自身要求） | `node -v` |
 | DSH home | `~/.dsh` 已初始化（启动过一次 dsh） | `ls ~/.dsh/profiles` |
 
@@ -485,8 +485,8 @@ curl -s localhost:3080/api/l10n-zh/status | python3 -m json.tool
   "ok": true,                    // 插件已加载且路由就绪
   "plugin": "dsh-l10n-zh",
   "dictsDir": "…/dsh-l10n-zh/dicts",
-  "officialDshVersion": "0.1.6-alpha.1", // 探测到的官方版本（null=探测不到）
-  "pluginBaseline": "0.1.6-alpha.1",   // 插件验证基线
+  "officialDshVersion": "0.1.7-rc.1", // 探测到的官方版本（null=探测不到）
+  "pluginBaseline": "0.1.7-rc.1",   // 插件验证基线
   "drift": false,                // true=官方已偏离基线，建议重跑扫描器；null=无法探测
   "files": [                     // 词典文件清单；解析失败的会带 error 字段
     { "file": "10-backend-copy.json", "mtimeMs": … },
