@@ -15,7 +15,7 @@
 | [06 · 安全与风险](#06--安全与风险) | 代码触面 · 攻击面分析 · 信任边界 |
 | [07 · 体检命令](#07--体检命令) | Doctor：/status 判读 · 快速故障对照 |
 | [08 · 常见问题](#08--常见问题) | FAQ |
-| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.11 |
+| [09 · 版本历史](#09--版本历史) | Changelog v0.1.0 → v0.4.12 |
 
 ---
 
@@ -585,6 +585,13 @@ A：不会。CODE/PRE/SVG/TEXTAREA/contentEditable 一律跳过；用户消息�
 ---
 
 ## 09-版本历史
+
+## v0.4.12（2026-09-23）
+
+用户实测反馈的唯一漏网补译：
+
+- 设置→Agent 预设页红字 **「dsh: profile reload requires the root Include entry」**——出自 dsh-app-boot 的 `${binName}:` 模板 throw，经 `patchReload: live` 的错误通道上屏；已入后端字面量层（→「dsh：重载 profile 需要根 Include 条目」），词典热生效；
+- 同族 `${binName}:` 报错共 8 处，多为启动期 stderr / 带 path 参数的模板，不直接上屏——仅收实测上屏者，避免死词条（存活性纪律）。
 
 ## v0.4.11（2026-09-23）
 
